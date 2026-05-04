@@ -5,9 +5,9 @@ return [
     'database' => [
         'host' => 'localhost',
         'port' => '3306',
-        'name' => 'lulibros',
-        'user' => 'root',
-        'pass' => '',
+        'name' => 'antip235_luli',
+        'user' => 'antip235_luli',
+        'pass' => 'V1d@L0k4',
         'charset' => 'utf8mb4'
     ],
     'app' => [

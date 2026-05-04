@@ -212,14 +212,34 @@ class Caixa {
             return null;
         }
 
-        // Calcular totais
-        $total_registrado = $caixa['dinheiro_registrado'] + 
+        // Buscar movimentações do caixa ANTES de calcular dinheiro_conferido
+        $movimentacoes = $this->getMovimentacoesPorCaixa($caixa_id);
+        
+        // Calcular total_manual (soma das movimentações: entrada - saída)
+        $total_manual = 0;
+        foreach ($movimentacoes as $mov) {
+            if ($mov['tipo'] === 'entrada' || $mov['tipo'] === 'insercao') {
+                $total_manual += (float)$mov['valor'];
+            } else {
+                $total_manual -= (float)$mov['valor'];
+            }
+        }
+        $total_manual = round($total_manual, 2);
+
+        // Calcular totais registrados
+        $total_registrado = round($caixa['dinheiro_registrado'] + 
                            $caixa['credito_registrado'] + 
                            $caixa['debito_registrado'] + 
                            $caixa['pix_registrado'] + 
-                           $caixa['outros_registrado'];
-
-        $total_manual = 0; // Campos de movimentação manual não implementados ainda
+                           $caixa['outros_registrado'], 2);
+        
+        // Calcular dinheiro_conferido: dinheiro_final - dinheiro_inicial - total_manual
+        // Só calcula se o caixa estiver fechado e tiver dinheiro_final
+        if ($caixa['status'] === 'fechado' && isset($caixa['dinheiro_final'])) {
+            $caixa['dinheiro_conferido'] = round($caixa['dinheiro_final'] - $caixa['fundo_inicial'] - $total_manual, 2);
+        } else {
+            $caixa['dinheiro_conferido'] = 0;
+        }
         
         // Calcular quebra de dinheiro em espécie
         // Fórmula: Fundo + Movimentações + Vendas Dinheiro - Final = Quebra
@@ -232,18 +252,26 @@ class Caixa {
         $quebra_pix = ($caixa['pix_conferido'] ?? 0) - $caixa['pix_registrado'];
         $quebra_outros = ($caixa['outros_conferido'] ?? 0) - $caixa['outros_registrado'];
         
+        // Calcular total_conferido INCLUINDO dinheiro_conferido
+        $total_conferido = round($caixa['dinheiro_conferido'] + 
+                           ($caixa['credito_conferido'] ?? 0) + 
+                           ($caixa['debito_conferido'] ?? 0) + 
+                           ($caixa['pix_conferido'] ?? 0) + 
+                           ($caixa['outros_conferido'] ?? 0), 2);
+        
         $caixa['total_registrado'] = $total_registrado;
         $caixa['total_manual'] = $total_manual;
+        $caixa['total_conferido'] = $total_conferido;
         $caixa['total_geral'] = $caixa['fundo_inicial'] + $total_registrado + $total_manual;
         
         // Adicionar quebras
         $caixa['quebras'] = [
-            'dinheiro' => $quebra_dinheiro,
-            'credito' => $quebra_credito,
-            'debito' => $quebra_debito,
-            'pix' => $quebra_pix,
-            'outros' => $quebra_outros,
-            'total' => $quebra_dinheiro + $quebra_credito + $quebra_debito + $quebra_pix + $quebra_outros
+            'dinheiro' => round($quebra_dinheiro, 2),
+            'credito' => round($quebra_credito, 2),
+            'debito' => round($quebra_debito, 2),
+            'pix' => round($quebra_pix, 2),
+            'outros' => round($quebra_outros, 2),
+            'total' => round($quebra_dinheiro + $quebra_credito + $quebra_debito + $quebra_pix + $quebra_outros, 2)
         ];
 
         return $caixa;
@@ -321,10 +349,10 @@ class Caixa {
                 $movimentacoes = $this->getMovimentacoesPorCaixa($caixa['id']);
                 $caixa['movimentacoes'] = $movimentacoes;
                 
-                // Calcular total_manual (soma das movimentações: entrada - saída)
+                // Calcular total_manual (soma das movimentações: inserção - retirada)
                 $total_manual = 0;
                 foreach ($movimentacoes as $mov) {
-                    if ($mov['tipo'] === 'entrada') {
+                    if ($mov['tipo'] === 'insercao' || $mov['tipo'] === 'entrada') {
                         $total_manual += (float)$mov['valor'];
                     } else {
                         $total_manual -= (float)$mov['valor'];

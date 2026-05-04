@@ -677,7 +677,7 @@ const Relatorios: React.FC = () => {
                           <div className={`text-sm font-medium ${
                             caixa.diferenca === 0 
                               ? 'text-green-600' 
-                              : caixa.diferenca > 0 
+                              : caixa.diferenca < 0 
                                 ? 'text-red-600' 
                                 : 'text-yellow-600'
                           }`}>
@@ -686,9 +686,9 @@ const Relatorios: React.FC = () => {
                           <div className="text-xs text-gray-500">
                             {caixa.diferenca === 0 
                               ? 'Sem diferenças' 
-                              : caixa.diferenca > 0 
-                                ? 'Registrado > Conferido' 
-                                : 'Conferido > Registrado'
+                              : caixa.diferenca < 0 
+                                ? '⚠️ Registrado > Conferido (RUIM)' 
+                                : '✅ Conferido > Registrado (ACEITÁVEL)'
                             }
                           </div>
                         </td>

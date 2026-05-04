@@ -272,7 +272,7 @@ const Venda: React.FC = () => {
         forma_pagamento: formaPagamento === 'dinheiro' ? 'Dinheiro' : 
                         formaPagamento === 'pix' ? 'PIX' :
                         formaPagamento === 'debito' ? 'Débito' :
-                        formaPagamento === 'credito' ? 'Crédito' : 'Dinheiro',
+                        formaPagamento === 'credito' ? 'Crédito' : 'Outros',
         total_venda: totalVenda,
         caixa_id: null, // Implementar depois se necessário
         itens: livros.map(livro => ({
